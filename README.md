@@ -82,6 +82,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\flash.ps1 -Port COM11 -Exp
 - **SmileBASIC 空白程序编辑区**：启用“逐行输入”，保留源码缩进，避免自动缩进累积。
 - **普通输入框、文件名或 Direct 控制台**：取消“逐行输入”。
 - **快捷操作**：编辑 slot 0、进入 Direct、保存 Ctrl+S，以及在文件名输入框中输入 NS2 并回车。
+- **104 键键盘**：点击“104 键键盘”打开美式布局，点键直接发送到主机。组合键可先点选 Ctrl、Shift、Alt 或 Win，再点目标键。再次点击可取消选择，发送后自动清除选择。弹窗内的 Esc 键发送给主机，电脑上的 Esc 仍用于停止输入。
 
 发送正文前会检查并关闭 CapsLock。关闭窗口会保存电脑端草稿到 `last-draft.txt`；主机中的程序仍需在主机上保存。
 

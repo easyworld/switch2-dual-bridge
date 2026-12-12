@@ -97,6 +97,7 @@ def gui(config, smoke=False):
     from tkinter import ttk, filedialog
     from tkinter.scrolledtext import ScrolledText
     from pro_controller import ProControllerView
+    from virtual_keyboard import VirtualKeyboard
     from pad_stream import StreamSender
 
     root = tk.Tk()
@@ -244,7 +245,19 @@ def gui(config, smoke=False):
     def key_tap(key, mod):
         def action(client,pad_client,stop):
             client.require_mode('keyboard');return client.tap_wait(key,mod,stop)
-        submit('key',action)
+        return submit('key',action)
+    popup = None
+
+    def show_keyboard():
+        nonlocal popup
+        if popup is None or not popup.winfo_exists():
+            popup = VirtualKeyboard(root, key_tap, stop_input, status_text)
+            update_controls()
+        popup.deiconify()
+        popup.lift()
+        popup.focus_set()
+
+    ttk.Button(tools, text='104 键键盘', command=show_keyboard).pack(side='right')
     for label,key,mod in (('编辑 slot 0',0x1e,1),('Direct',0x27,1),('保存 Ctrl+S',0x16,1)):
         button=ttk.Button(shortcuts,text=label,command=lambda k=key,m=mod:key_tap(k,m))
         button.pack(side='left',padx=(0,6));key_controls.append(button)
@@ -279,6 +292,8 @@ def gui(config, smoke=False):
 
     progress=ttk.Progressbar(bottom,maximum=100);progress.pack(fill='x',pady=(10,4))
     def stop_input():
+        if popup is not None and popup.winfo_exists():
+            popup.clear_modifiers()
         token.set()
         pro_view.reset_keys(block_held=True)
         stream_sender.stop()
@@ -347,6 +362,8 @@ def gui(config, smoke=False):
                        not channel.get('legacy_busy' if live else 'busy') and not channel.get('release_pending') and
                        channel.get('input_ready',True))
             if mode=='gamepad':pro_view.set_available(available);continue
+            if popup is not None and popup.winfo_exists():
+                popup.set_available(bool(available))
             target = 'normal' if available else 'disabled'
             for button in controls:
                 if str(button.cget('state')) != target:
